@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Event Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 100px 40px;
+        border-radius: 20px;
+        margin-bottom: 80px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(240, 147, 251, 0.2);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-30px); }
+    }
+
+    .hero-section h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        letter-spacing: -1px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-section p {
+        font-size: 1.3rem;
+        margin-bottom: 50px;
+        opacity: 0.95;
+        font-weight: 500;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
+    }
+
+    .btn-primary-hero {
+        background: white;
+        color: var(--primary-color);
+        padding: 16px 45px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary-hero:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        background: #f7fafc;
+        color: var(--secondary-color);
+    }
+
+    .btn-secondary-hero {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        padding: 16px 45px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        border: 2px solid white;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-secondary-hero:hover {
+        background: white;
+        color: var(--primary-color);
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-bottom: 80px;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        padding: 45px;
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+        position: relative;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary-gradient);
+        border-radius: 16px 16px 0 0;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-12px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 12px;
+    }
+
+    .stat-label {
+        color: var(--text-light);
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+    }
+
+    .events-section {
+        margin-top: 80px;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 40px;
+        text-align: center;
+        letter-spacing: -0.5px;
+    }
+
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 35px;
+        margin-bottom: 50px;
+    }
+
+    .event-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+    }
+
+    .event-card:hover {
+        transform: translateY(-12px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .event-header {
+        height: 180px;
+        background: var(--primary-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-header::after {
+        content: '';
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        background: rgba(240, 147, 251, 0.2);
+        border-radius: 50%;
+        top: -50px;
+        right: -50px;
+    }
+
+    .event-header i {
+        font-size: 3.5rem;
+        position: relative;
+        z-index: 1;
+        opacity: 0.9;
+    }
+
+    .event-body {
+        padding: 30px;
+    }
+
+    .event-title {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin-bottom: 12px;
+    }
+
+    .event-description {
+        color: var(--text-light);
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+        line-height: 1.6;
+    }
+
+    .event-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-light);
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+        font-weight: 500;
+    }
+
+    .event-meta i {
+        color: var(--primary-color);
+        min-width: 16px;
+    }
+
+    .event-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .event-price {
+        font-size: 1.6rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .btn-event-details {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-event-details:hover {
+        transform: translateX(5px);
+        color: white;
+        text-decoration: none;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 40px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 25px;
+    }
+
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 60px 25px;
+        }
+
+        .hero-section h1 {
+            font-size: 2.2rem;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-primary-hero,
+        .btn-secondary-hero {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .events-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1><i class="fas fa-calendar-check"></i> Event Management System</h1>
+    <p>Discover, create, and manage amazing events all in one place</p>
+    <div class="hero-buttons">
+        {% if session.get('user_id') %}
+            <a href="/add_event" class="btn-primary-hero">
+                <i class="fas fa-plus"></i> Create New Event
+            </a>
+        {% else %}
+            <a href="/register" class="btn-primary-hero">
+                <i class="fas fa-user-plus"></i> Create Account
+            </a>
+            <a href="/events" class="btn-secondary-hero">
+                <i class="fas fa-search"></i> Browse Events
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ events_count }}</div>
+        <div class="stat-label">Total Events</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ users_count }}</div>
+        <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ registrations_count }}</div>
+        <div class="stat-label">Registrations</div>
+    </div>
+</div>
+
+{% if events %}
+<div class="events-section">
+    <h2 class="section-title">Featured Events</h2>
+    <div class="events-grid">
+        {% for event in events %}
+        <div class="event-card">
+            <div class="event-header">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="event-body">
+                <h3 class="event-title">{{ event.title }}</h3>
+                <p class="event-description">{{ event.description[:70] if event.description else 'No description' }}...</p>
+                
+                <div class="event-meta">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>{{ event.venue if event.venue else 'Location TBD' }}</span>
+                </div>
+                
+                {% if event.event_date %}
+                <div class="event-meta">
+                    <i class="fas fa-calendar"></i>
+                    <span>{{ event.event_date.strftime('%b %d, %Y') }}</span>
+                </div>
+                {% endif %}
+
+                <div class="event-footer">
+                    <div class="event-price">${{ "%.2f"|format(event.fees) }}</div>
+                    <a href="/event/{{ event.id }}" class="btn-event-details">
+                        <i class="fas fa-arrow-right"></i> Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

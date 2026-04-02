@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+
+    .admin-header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .table-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .table {
+        margin: 0;
+    }
+
+    .table thead {
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table th {
+        color: #0f172a;
+        font-weight: 700;
+        padding: 20px;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+
+    .table td {
+        padding: 18px 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #ec4899);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+
+    .user-details h3 {
+        margin: 0;
+        font-size: 1rem;
+        color: #0f172a;
+    }
+
+    .user-details p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .role-admin {
+        background: #dbeafe;
+        color: #0c4a6e;
+    }
+
+    .role-user {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+    }
+
+    .btn-view {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #2563eb;
+    }
+
+    .btn-edit {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #059669;
+    }
+
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #dc2626;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-sm {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1><i class="fas fa-users"></i> Manage Users</h1>
+    <p>View and manage all users in the system</p>
+</div>
+
+{% if users %}
+<div class="table-container">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>
+                    <div class="user-info">
+                        <div class="user-avatar">{{ user.name[0].upper() }}</div>
+                        <div class="user-details">
+                            <h3>{{ user.name }}</h3>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ user.email }}</td>
+                <td>
+                    <span class="role-badge {% if user.role == 'Admin' %}role-admin{% else %}role-user{% endif %}">
+                        {{ user.role }}
+                    </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="/admin/user/{{ user.id }}/registrations" class="btn-sm btn-view" title="View Registrations">
+                            <i class="fas fa-ticket-alt"></i> Registrations
+                        </a>
+                        <a href="/admin/user/{{ user.id }}/edit" class="btn-sm btn-edit" title="Edit User">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        {% if user.id != current_user.id %}
+                        <form method="POST" action="/admin/user/{{ user.id }}/delete" style="display: inline;" onsubmit="return confirm('Delete this user?');">
+                            <button type="submit" class="btn-sm btn-delete" title="Delete User">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-user-times"></i>
+    <h3>No Users Found</h3>
+    <p>There are currently no users in the system.</p>
+</div>
+{% endif %}
+{% endblock %}

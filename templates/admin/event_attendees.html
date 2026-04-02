@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Event Attendees - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendees-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+
+    .attendees-header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .event-info {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+
+    .info-item i {
+        font-size: 1.5rem;
+        color: #6366f1;
+    }
+
+    .info-label {
+        font-size: 0.9rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .info-value {
+        font-size: 1.2rem;
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+    .table-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .table {
+        margin: 0;
+    }
+
+    .table thead {
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table th {
+        color: #0f172a;
+        font-weight: 700;
+        padding: 20px;
+    }
+
+    .table td {
+        padding: 18px 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .user-name {
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .user-email {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: #cbd5e1;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #6366f1;
+        text-decoration: none;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/admin/events" class="back-link">
+    <i class="fas fa-arrow-left"></i> Back to Events
+</a>
+
+<div class="attendees-header">
+    <h1><i class="fas fa-users"></i> Event Attendees</h1>
+    <p>{{ event.title }}</p>
+</div>
+
+<div class="event-info">
+    <div class="info-row">
+        <div class="info-item">
+            <i class="fas fa-calendar"></i>
+            <div>
+                <div class="info-label">Event Date</div>
+                <div class="info-value">
+                    {% if event.event_date %}
+                        {{ event.event_date.strftime('%b %d, %Y') }}
+                    {% else %}
+                        TBD
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div>
+                <div class="info-label">Venue</div>
+                <div class="info-value">{{ event.venue if event.venue else 'TBD' }}</div>
+            </div>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-users"></i>
+            <div>
+                <div class="info-label">Total Attendees</div>
+                <div class="info-value">{{ attendees|length }} / {{ event.total_seats }}</div>
+            </div>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-dollar-sign"></i>
+            <div>
+                <div class="info-label">Ticket Price</div>
+                <div class="info-value">${{ "%.2f"|format(event.fees) }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if attendees %}
+<div class="table-container">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>User Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Registration Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attendance in attendees %}
+            <tr>
+                <td>
+                    <div class="user-name">{{ attendance.user.name }}</div>
+                </td>
+                <td>
+                    <div class="user-email">{{ attendance.user.email }}</div>
+                </td>
+                <td>
+                    <span class="badge" style="background: {{ '#10b981' if attendance.user.role == 'User' else '#6366f1' }}; color: white; padding: 4px 12px; border-radius: 50px;">
+                        {{ attendance.user.role }}
+                    </span>
+                </td>
+                <td>{{ attendance.registration.registration_date.strftime('%b %d, %Y %H:%M') if attendance.registration.registration_date else 'N/A' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-inbox"></i>
+    <h3>No Attendees Yet</h3>
+    <p>No one has registered for this event yet.</p>
+</div>
+{% endif %}
+{% endblock %}

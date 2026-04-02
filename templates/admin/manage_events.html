@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Events - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+
+    .admin-header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .table-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .table {
+        margin: 0;
+    }
+
+    .table thead {
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table th {
+        color: #0f172a;
+        font-weight: 700;
+        padding: 20px;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 18px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .event-title {
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .event-meta {
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+    }
+
+    .btn-view {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #2563eb;
+    }
+
+    .btn-edit {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #059669;
+    }
+
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #dc2626;
+    }
+
+    .btn-attendees {
+        background: #ec4899;
+        color: white;
+    }
+
+    .btn-attendees:hover {
+        background: #db2777;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-sm {
+            width: 100%;
+        }
+
+        .table {
+            font-size: 0.9rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1><i class="fas fa-calendar-alt"></i> Manage Events</h1>
+    <p>View and manage all events in the system</p>
+</div>
+
+{% if events %}
+<div class="table-container">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Event Title</th>
+                <th>Venue</th>
+                <th>Date</th>
+                <th>Capacity</th>
+                <th>Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td>
+                    <div class="event-title">{{ event.title }}</div>
+                    <div class="event-meta">{{ event.description[:50] if event.description else 'No description' }}...</div>
+                </td>
+                <td>{{ event.venue if event.venue else 'TBD' }}</td>
+                <td>
+                    {% if event.event_date %}
+                        {{ event.event_date.strftime('%b %d, %Y') }}
+                    {% else %}
+                        TBD
+                    {% endif %}
+                </td>
+                <td>
+                    <strong>0 / {{ event.total_seats }}</strong>
+                </td>
+                <td><strong>${{ "%.2f"|format(event.fees) }}</strong></td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="/admin/event/{{ event.id }}/attendees" class="btn-sm btn-attendees" title="View Attendees">
+                            <i class="fas fa-users"></i> Attendees
+                        </a>
+                        <a href="/admin/event/{{ event.id }}/edit" class="btn-sm btn-edit" title="Edit Event">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="POST" action="/admin/event/{{ event.id }}/delete" style="display: inline;" onsubmit="return confirm('Delete this event?');">
+                            <button type="submit" class="btn-sm btn-delete" title="Delete Event">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-calendar-times"></i>
+    <h3>No Events Found</h3>
+    <p>There are currently no events in the system.</p>
+    <a href="/add_event" class="btn btn-primary" style="background: linear-gradient(135deg, #6366f1, #ec4899); border: none; color: white; padding: 10px 25px; border-radius: 50px; text-decoration: none; margin-top: 15px; display: inline-block;">
+        <i class="fas fa-plus"></i> Create First Event
+    </a>
+</div>
+{% endif %}
+{% endblock %}

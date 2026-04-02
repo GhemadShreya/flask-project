@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Event - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        max-width: 700px;
+        margin: 0 auto 40px;
+    }
+
+    .edit-header {
+        margin-bottom: 40px;
+    }
+
+    .edit-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #ec4899);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-label i {
+        color: #6366f1;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .form-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn-submit, .btn-cancel {
+        flex: 1;
+        padding: 12px;
+        border-radius: 50px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #6366f1, #ec4899);
+        color: white;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-cancel {
+        background: #e2e8f0;
+        color: #0f172a;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-cancel:hover {
+        background: #cbd5e1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-container">
+    <div class="edit-header">
+        <h1><i class="fas fa-edit"></i> Edit Event</h1>
+    </div>
+
+    <form method="POST" action="/admin/event/{{ event.id }}/edit">
+        <div class="form-group">
+            <label for="title" class="form-label">
+                <i class="fas fa-heading"></i> Event Title
+            </label>
+            <input type="text" class="form-control" id="title" name="title" value="{{ event.title }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description" class="form-label">
+                <i class="fas fa-align-left"></i> Description
+            </label>
+            <textarea class="form-control" id="description" name="description" required>{{ event.description }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="event_date" class="form-label">
+                <i class="fas fa-calendar"></i> Event Date
+            </label>
+            <input type="date" class="form-control" id="event_date" name="event_date" value="{{ event.event_date.strftime('%Y-%m-%d') if event.event_date else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="venue" class="form-label">
+                <i class="fas fa-map-marker-alt"></i> Venue
+            </label>
+            <input type="text" class="form-control" id="venue" name="venue" value="{{ event.venue }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="fees" class="form-label">
+                <i class="fas fa-dollar-sign"></i> Ticket Price
+            </label>
+            <input type="number" class="form-control" id="fees" name="fees" value="{{ event.fees }}" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+            <label for="total_seats" class="form-label">
+                <i class="fas fa-chair"></i> Total Seats
+            </label>
+            <input type="number" class="form-control" id="total_seats" name="total_seats" value="{{ event.total_seats }}" required>
+        </div>
+
+        <div class="form-buttons">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <a href="/admin/events" class="btn-cancel">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}User Registrations - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .registrations-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+
+    .registrations-header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .user-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #ec4899);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+
+    .user-details h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: #0f172a;
+    }
+
+    .user-details p {
+        margin: 5px 0 0 0;
+        color: #64748b;
+    }
+
+    .registration-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #6366f1;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .registration-title {
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+
+    .registration-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .meta-item i {
+        color: #6366f1;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: #cbd5e1;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #6366f1;
+        text-decoration: none;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/admin/users" class="back-link">
+    <i class="fas fa-arrow-left"></i> Back to Users
+</a>
+
+<div class="registrations-header">
+    <h1><i class="fas fa-ticket-alt"></i> User Registrations</h1>
+</div>
+
+<div class="user-card">
+    <div class="user-avatar">{{ user.name[0].upper() }}</div>
+    <div class="user-details">
+        <h2>{{ user.name }}</h2>
+        <p><i class="fas fa-envelope"></i> {{ user.email }}</p>
+        <p><i class="fas fa-tag"></i> 
+            <span style="background: {% if user.role == 'Admin' %}#dbeafe{% else %}#dcfce7{% endif %}; color: {% if user.role == 'Admin' %}#0c4a6e{% else %}#15803d{% endif %}; padding: 4px 12px; border-radius: 50px; display: inline-block;">
+                {{ user.role }}
+            </span>
+        </p>
+    </div>
+</div>
+
+{% if events %}
+<div style="margin-top: 30px;">
+    <h3 style="font-size: 1.5rem; color: #0f172a; margin-bottom: 20px;">
+        <i class="fas fa-calendar-alt"></i> Registered Events ({{ events|length }})
+    </h3>
+    
+    {% for event_data in events %}
+    {% set event = event_data.event %}
+    {% set registration = event_data.registration %}
+    <div class="registration-card">
+        <div class="registration-title">{{ event.title }}</div>
+        <div class="registration-meta">
+            <div class="meta-item">
+                <i class="fas fa-calendar"></i>
+                {% if event.event_date %}
+                    {{ event.event_date.strftime('%b %d, %Y') }}
+                {% else %}
+                    TBD
+                {% endif %}
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-map-marker-alt"></i>
+                {{ event.venue if event.venue else 'TBD' }}
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-dollar-sign"></i>
+                ${{ "%.2f"|format(event.fees) }}
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i>
+                {{ registration.registration_date.strftime('%b %d, %Y') if registration.registration_date else 'N/A' }}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-inbox"></i>
+    <h3>No Registrations</h3>
+    <p>This user hasn't registered for any events yet.</p>
+</div>
+{% endif %}
+{% endblock %}

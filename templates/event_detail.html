@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} - Event Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .event-detail-header {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 12px;
+        margin-bottom: 40px;
+        box-shadow: 0 12px 32px rgba(37, 99, 235, 0.25);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-detail-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        transform: translate(50%, -50%);
+    }
+
+    .event-detail-header h1 {
+        font-size: 2.8rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .breadcrumb-custom {
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .breadcrumb-custom a {
+        color: white;
+        opacity: 0.9;
+        text-decoration: none;
+        font-weight: 500;
+        transition: opacity 0.3s ease;
+    }
+
+    .breadcrumb-custom a:hover {
+        opacity: 1;
+    }
+
+    .event-detail-content {
+        background: white;
+        border-radius: 12px;
+        padding: 45px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 40px;
+        border: 1px solid var(--border-color);
+    }
+
+    .detail-section {
+        margin-bottom: 40px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .detail-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .detail-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .detail-title i {
+        color: var(--primary-color);
+        font-size: 1.4rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .info-item {
+        padding: 24px;
+        background: #f8fafc;
+        border-radius: 10px;
+        border-left: 4px solid var(--primary-color);
+        transition: all 0.3s ease;
+    }
+
+    .info-item:hover {
+        background: #f1f5f9;
+        transform: translateY(-2px);
+    }
+
+    .info-label {
+        color: var(--text-light);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .info-label i {
+        color: var(--primary-color);
+    }
+
+    .info-value {
+        color: var(--text-dark);
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .description-box {
+        background: #f8fafc;
+        border: 2px solid #e0e7ff;
+        border-radius: 10px;
+        padding: 30px;
+        line-height: 1.8;
+        color: var(--text-body);
+        font-size: 1.05rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 40px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 14px 36px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+
+    .btn-register {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+    .btn-register:hover {
+        background: var(--secondary-color);
+        border-color: var(--secondary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-back {
+        background: transparent;
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .btn-back:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-registered {
+        background: #16a34a;
+        color: white;
+        border-color: #16a34a;
+        cursor: default;
+    }
+
+    .capacity-bar {
+        background: #e2e8f0;
+        border-radius: 8px;
+        height: 12px;
+        overflow: hidden;
+        margin-top: 15px;
+    }
+
+    .capacity-fill {
+        background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+
+    .price-highlight {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 35px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.2);
+    }
+
+    .price-highlight h2 {
+        margin: 0;
+        font-size: 2.8rem;
+        font-weight: 700;
+    }
+
+    .price-highlight p {
+        margin: 10px 0 0 0;
+        opacity: 0.95;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .event-detail-header {
+            padding: 40px 20px;
+        }
+
+        .event-detail-header h1 {
+            font-size: 2rem;
+        }
+
+        .event-detail-content {
+            padding: 25px;
+        }
+
+        .detail-title {
+            font-size: 1.3rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="event-detail-header">
+    <div class="breadcrumb-custom">
+        <a href="/events"><i class="fas fa-arrow-left"></i> Back to Events</a>
+    </div>
+    <h1>{{ event.title }}</h1>
+    <p style="font-size: 1.1rem; opacity: 0.9; margin-bottom: 0;">
+        <i class="fas fa-calendar-days"></i> 
+        {% if event.event_date %}
+            {{ event.event_date.strftime('%B %d, %Y at %I:%M %p') }}
+        {% else %}
+            Date to be announced
+        {% endif %}
+    </p>
+</div>
+
+<div class="event-detail-content">
+    <!-- Description Section -->
+    {% if event.description %}
+    <div class="detail-section">
+        <h3 class="detail-title">
+            <i class="fas fa-info-circle"></i> About This Event
+        </h3>
+        <div class="description-box">
+            {{ event.description }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Event Details Grid -->
+    <div class="detail-section">
+        <h3 class="detail-title">
+            <i class="fas fa-details"></i> Event Information
+        </h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label"><i class="fas fa-map-marker-alt"></i> Location</div>
+                <div class="info-value">{{ event.venue if event.venue else 'TBD' }}</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label"><i class="fas fa-ticket-alt"></i> Ticket Price</div>
+                <div class="info-value">${{ "%.2f"|format(event.fees) }}</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label"><i class="fas fa-calendar-check"></i> Date & Time</div>
+                <div class="info-value">
+                    {% if event.event_date %}
+                        {{ event.event_date.strftime('%b %d') }}
+                    {% else %}
+                        TBD
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capacity Section -->
+    <div class="detail-section">
+        <h3 class="detail-title">
+            <i class="fas fa-chair"></i> Availability
+        </h3>
+        <div class="info-item">
+            <div class="info-label">Seats Available</div>
+            <div class="info-value">{{ event.total_seats }} total</div>
+            <div class="capacity-bar">
+                <div class="capacity-fill" style="width: 65%;"></div>
+            </div>
+            <small style="color: var(--text-light); margin-top: 12px; display: block;">
+                ~65% capacity remaining
+            </small>
+        </div>
+    </div>
+
+    <!-- Registrations Section -->
+    <div class="detail-section">
+        <h3 class="detail-title">
+            <i class="fas fa-users"></i> Participants
+        </h3>
+        <div class="info-item">
+            <div class="info-label">Currently Registered</div>
+            <div class="info-value">{{ registrations_count }}</div>
+        </div>
+    </div>
+
+    <!-- Pricing Summary -->
+    <div class="detail-section">
+        <div class="price-highlight">
+            <p style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Ticket Price</p>
+            <h2>${{ "%.2f"|format(event.fees) }}</h2>
+            <p>per person</p>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="action-buttons">
+    <a href="/events" class="action-btn btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Events
+    </a>
+    {% if user_registered %}
+        <div class="action-btn btn-registered">
+            <i class="fas fa-check-circle"></i> Already Registered
+        </div>
+    {% elif session.get('user_id') %}
+        <form method="POST" action="/register_event/{{ event.id }}" style="display: inline;">
+            <button type="submit" class="action-btn btn-register">
+                <i class="fas fa-ticket-alt"></i> Register Now
+            </button>
+        </form>
+    {% else %}
+        <a href="/login" class="action-btn btn-register">
+            <i class="fas fa-sign-in-alt"></i> Login to Register
+        </a>
+    {% endif %}
+</div>
+{% endblock %}

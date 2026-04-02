@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Event Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 200px);
+        padding: 40px 20px;
+    }
+
+    .auth-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        padding: 50px;
+        box-shadow: var(--shadow-lg);
+        max-width: 520px;
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .auth-header h1 {
+        font-size: 2.4rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .auth-header p {
+        color: var(--text-light);
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.05));
+        border-left: 4px solid var(--primary-color);
+        padding: 16px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        font-size: 0.9rem;
+        color: var(--text-dark);
+        font-weight: 500;
+    }
+
+    .info-box i {
+        color: var(--primary-color);
+        margin-right: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+    }
+
+    .form-label i {
+        color: var(--primary-color);
+        width: 16px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+        color: var(--text-dark);
+        width: 100%;
+        font-weight: 500;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        background: white;
+    }
+
+    .form-control::placeholder {
+        color: #cbd5e1;
+    }
+
+    .form-helper {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 6px;
+    }
+
+    .password-strength {
+        margin-top: 8px;
+        height: 4px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .password-strength-bar {
+        height: 100%;
+        background: var(--danger-color);
+        width: 0%;
+        transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .required-indicator {
+        color: var(--danger-color);
+    }
+
+    .btn-auth {
+        width: 100%;
+        background: var(--primary-gradient);
+        border: none;
+        color: white;
+        padding: 13px 0;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .auth-footer p {
+        color: var(--text-light);
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .auth-footer a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .auth-wrapper {
+            min-height: auto;
+            padding: 20px;
+        }
+
+        .auth-container {
+            padding: 25px;
+        }
+
+        .auth-header h1 {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1><i class="fas fa-user-plus"></i> Create Account</h1>
+            <p>Join us and register for amazing events</p>
+        </div>
+
+        <div class="info-box">
+            <i class="fas fa-shield-alt"></i>
+            Your information is secure and used only for event management
+        </div>
+
+        <form method="POST" action="/register" class="register-form">
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="name" class="form-label">
+                    <i class="fas fa-user"></i> Full Name <span class="required-indicator">*</span>
+                </label>
+                <input type="text" class="form-control" id="name" name="name" 
+                       placeholder="John Doe" required>
+                <div class="form-helper">Enter your full name</div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="email" class="form-label">
+                    <i class="fas fa-envelope"></i> Email Address <span class="required-indicator">*</span>
+                </label>
+                <input type="email" class="form-control" id="email" name="email" 
+                       placeholder="you@example.com" required>
+                <div class="form-helper">We'll never share your email</div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    <i class="fas fa-lock"></i> Password <span class="required-indicator">*</span>
+                </label>
+                <input type="password" class="form-control" id="password" name="password" 
+                       placeholder="Enter a strong password" required>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                </div>
+                <div class="form-helper">At least 6 characters recommended</div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+                <label for="confirm_password" class="form-label">
+                    <i class="fas fa-check-circle"></i> Confirm Password <span class="required-indicator">*</span>
+                </label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                       placeholder="Re-enter your password" required>
+                <div class="form-helper" id="passwordMatch" style="color: #dc2626;"></div>
+            </div>
+
+            <!-- Role -->
+            <div class="form-group">
+                <label for="role" class="form-label">
+                    <i class="fas fa-briefcase"></i> Account Type <span class="required-indicator">*</span>
+                </label>
+                <select class="form-select" id="role" name="role" required>
+                    <option value="User">User (Attendee)</option>
+                    <option value="Admin">Admin (Event Organizer)</option>
+                </select>
+                <div class="form-helper">Choose your account type</div>
+            </div>
+
+            <button type="submit" class="btn-auth">
+                <i class="fas fa-check-circle"></i> Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="/login">Login here</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirm_password');
+    const strengthBar = document.getElementById('passwordStrengthBar');
+    const passwordMatch = document.getElementById('passwordMatch');
+
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+
+        if (password.length >= 6) strength += 25;
+        if (password.length >= 10) strength += 25;
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
+        if (/[0-9]/.test(password)) strength += 15;
+        if (/[^a-zA-Z0-9]/.test(password)) strength += 10;
+
+        strengthBar.style.width = strength + '%';
+
+        if (strength < 30) {
+            strengthBar.style.background = '#dc2626';
+        } else if (strength < 60) {
+            strengthBar.style.background = '#f59e0b';
+        } else if (strength < 80) {
+            strengthBar.style.background = '#2563eb';
+        } else {
+            strengthBar.style.background = '#16a34a';
+        }
+
+        checkPasswordMatch();
+    });
+
+    confirmInput.addEventListener('input', checkPasswordMatch);
+
+    function checkPasswordMatch() {
+        if (confirmInput.value && passwordInput.value !== confirmInput.value) {
+            passwordMatch.textContent = '❌ Passwords do not match';
+            passwordMatch.style.color = '#dc2626';
+        } else if (confirmInput.value && passwordInput.value === confirmInput.value) {
+            passwordMatch.textContent = '✓ Passwords match';
+            passwordMatch.style.color = '#16a34a';
+        } else {
+            passwordMatch.textContent = '';
+        }
+    }
+
+    document.querySelector('.register-form').addEventListener('submit', function(e) {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+
+        if (name.length < 2) {
+            e.preventDefault();
+            alert('Name must be at least 2 characters');
+            return;
+        }
+
+        if (password.length < 6) {
+            e.preventDefault();
+            alert('Password must be at least 6 characters');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            alert('Passwords do not match');
+            return;
+        }
+    });
+</script>
+{% endblock %}
